@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Student Grade Predictor</title>
+
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Poppins', sans-serif;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    min-height: 100vh;
+    color: #333;
+}
+
+.container {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 0 20px;
+}
+
+/* Header */
+.header {
+    background: rgba(255,255,255,0.95);
+    backdrop-filter: blur(20px);
+    box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+}
+
+.header .container {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1rem 2rem;
+}
+
+.logo {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.logo i {
+    font-size: 2.5rem;
+    color: #667eea;
+}
+
+.logo h1 {
+    font-size: 1.8rem;
+    font-weight: 700;
+    background: linear-gradient(45deg, #667eea, #764ba2);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+.header-stats {
+    display: flex;
+    gap: 20px;
+}
+
+.stat {
+    background: linear-gradient(45deg, #667eea, #764ba2);
+    color: white;
+    padding: 8px 16px;
+    border-radius: 25px;
+    font-size: 0.85rem;
+    font-weight: 500;
+}
+
+/* Dashboard */
+.dashboard-grid {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 2rem;
+    padding: 2rem 0;
+}
+
+.card {
+    background: rgba(255,255,255,0.95);
+    backdrop-filter: blur(20px);
+    border-radius: 20px;
+    box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+    overflow: hidden;
+}
+
+.card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1.5rem 2rem;
+    border-bottom: 1px solid rgba(0,0,0,0.1);
+}
+
+.card-header h2,
+.card-header h3 {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 600;
+}
+
+/* Form */
+.form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.5rem;
+    padding: 2rem;
+}
+
+.input-group label {
+    display: block;
+    margin-bottom: 8px;
+    font-weight: 500;
+}
+
+.input-group input {
+    width: 100%;
+    padding: 15px 20px;
+    border: 2px solid #e2e8f0;
+    border-radius: 12px;
+    font-size: 1rem;
+}
+
+.input-group input:focus {
+    outline: none;
+    border-color: #667eea;
+}
+
+.range {
+    font-size: 0.8rem;
+    color: #718096;
+    margin-top: 5px;
+    display: block;
+}
+
+.full-width {
+    grid-column: 1 / -1;
+}
+
+.predict-btn {
+    width: 100%;
+    padding: 18px;
+    background: linear-gradient(45deg, #667eea, #764ba2);
+    color: white;
+    border: none;
+    border-radius: 15px;
+    font-size: 1.2rem;
+    font-weight: 600;
+    cursor: pointer;
+    margin: 1rem 2rem 2rem;
+}
+
+.predict-btn:hover {
+    transform: translateY(-2px);
+}
+
+/* Result */
+.result-card {
+    padding: 2rem;
+}
+
+.prediction-result {
+    padding: 2rem;
+    border-radius: 20px;
+    text-align: center;
+}
+
+.grade-letter {
+    font-size: 5rem;
+    font-weight: 700;
+}
+
+/* History */
+.history-list {
+    padding: 1rem;
+}
+
+.history-item {
+    padding: 1rem;
+    margin-bottom: 1rem;
+    border-radius: 12px;
+    background: #f7fafc;
+}
+
+/* Footer */
+.footer {
+    background: rgba(0,0,0,0.1);
+    padding: 2rem;
+    text-align: center;
+    color: white;
+    margin-top: 3rem;
+}
+
+@media (max-width: 768px) {
+    .dashboard-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .form-grid {
+        grid-template-columns: 1fr;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header class="header">
+    <div class="container">
+        <div class="logo">
+            <i class="fas fa-graduation-cap"></i>
+            <h1>AI Grade Predictor Pro</h1>
+        </div>
+
+        <div class="header-stats">
+            <span class="stat">
+                <i class="fas fa-chart-line"></i> ML Powered
+            </span>
+
+            <span class="stat">
+                <i class="fas fa-database"></i> Real-time DB
+            </span>
+        </div>
+    </div>
+</header>
+
+<div class="container">
+
+<div class="dashboard-grid">
+
+<div class="card">
+
+<div class="card-header">
+    <h2>
+        <i class="fas fa-robot"></i>
+        AI Prediction Engine
+    </h2>
+</div>
+
+<form id="predictForm">
+
+<div class="form-grid">
+
+<div class="input-group">
+<label>Study Hours/Day</label>
+<input type="number" id="study_hours" value="5.5">
+<span class="range">1-10 hrs</span>
+</div>
+
+<div class="input-group">
+<label>Attendance %</label>
+<input type="number" id="attendance" value="70">
+<span class="range">40-100%</span>
+</div>
+
+<div class="input-group">
+<label>Assignment Score</label>
+<input type="number" id="assign" value="65">
+<span class="range">30-100</span>
+</div>
+
+<div class="input-group">
+<label>Midterm Score</label>
+<input type="number" id="midterm" value="62">
+<span class="range">25-100</span>
+</div>
+
+<div class="input-group">
+<label>Final Exam</label>
+<input type="number" id="final" value="65">
+<span class="range">30-100</span>
+</div>
+
+<div class="input-group">
+<label>Participation</label>
+<input type="number" id="part" value="55">
+<span class="range">10-100</span>
+</div>
+
+<div class="input-group full-width">
+<label>Sleep Hours</label>
+<input type="number" id="sleep" value="6.5">
+<span class="range">4-9 hrs</span>
+</div>
+
+</div>
+
+<button type="submit" class="predict-btn">
+    <i class="fas fa-magic"></i>
+    Predict with AI
+</button>
+
+</form>
+
+<div id="result" class="result-card"></div>
+
+</div>
+
+<div class="card">
+
+<div class="card-header">
+<h2>
+<i class="fas fa-clock"></i>
+Prediction History
+</h2>
+</div>
+
+<div id="history" class="history-list"></div>
+
+</div>
+
+</div>
+
+</div>
+
+<footer class="footer">
+    <div class="container">
+        <p>
+            &copy; 2026 AI Grade Predictor | Powered by Random Forest ML
+        </p>
+    </div>
+</footer>
+
+<script>
+const gradeColors = {
+    'A': '#28a745',
+    'B': '#17a2b8',
+    'C': '#ffc107',
+    'D': '#fd7e14',
+    'F': '#dc3545'
+};
+
+document.getElementById('predictForm').onsubmit = async (e) => {
+    e.preventDefault();
+
+    const features = {
+        study_hours_per_day: parseFloat(document.getElementById('study_hours').value),
+        attendance_percentage: parseFloat(document.getElementById('attendance').value),
+        assignment_score: parseFloat(document.getElementById('assign').value),
+        midterm_score: parseFloat(document.getElementById('midterm').value),
+        final_exam_score: parseFloat(document.getElementById('final').value),
+        participation_score: parseFloat(document.getElementById('part').value),
+        sleep_hours: parseFloat(document.getElementById('sleep').value)
+    };
+
+    try {
+        const response = await fetch('/predict', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({features: features})
+        });
+
+        const data = await response.json();
+
+        document.getElementById('result').innerHTML = `
+            <div class="prediction-result" style="background:${gradeColors[data.prediction]}20">
+                <h2>Predicted Grade</h2>
+                <div class="grade-letter" style="color:${gradeColors[data.prediction]}">
+                    ${data.prediction}
+                </div>
+            </div>
+        `;
+
+        loadHistory();
+
+    } catch(error) {
+        alert("Prediction failed");
+    }
+};
+
+async function loadHistory() {
+
+    try {
+        const response = await fetch('/history');
+        const data = await response.json();
+
+        let html = '';
+
+        data.forEach(item => {
+            html += `
+                <div class="history-item">
+                    <strong>Grade:</strong> ${item.prediction}
+                    <br>
+                    <small>${new Date(item.timestamp).toLocaleString()}</small>
+                </div>
+            `;
+        });
+
+        document.getElementById('history').innerHTML = html;
+
+    } catch(error) {
+        document.getElementById('history').innerHTML =
+            "Unable to load history";
+    }
+}
+
+loadHistory();
+</script>
+
+</body>
+</html>
